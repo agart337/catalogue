@@ -68,7 +68,8 @@ body {
 }
 
 /* Hide the shape when its name is revealed */
-.tile.is-named .shape {
+.tile.is-named .shape,
+.tile:hover .shape {
     display: none;
 }
 
@@ -93,7 +94,9 @@ body {
 }
 
 /* Show the name in the center of the cell */
-.tile.is-named .name {
+.tile.is-named .name,
+.tile:hover .name,
+.tile:focus-visible .name {
     display: flex;
 }
 

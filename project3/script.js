@@ -1,3 +1,4 @@
+
 (() => {
     const colors = [
         '#00c9e3', '#fde546', '#f97639', '#ee90af',
@@ -6,27 +7,47 @@
 
     const svgNS = 'http://www.w3.org/2000/svg';
 
-    function init() {
-        const source = document.querySelector('#source-map svg');
+    async function init() {
         const grid = document.querySelector('#grid');
+        const sourceMap = document.querySelector('#source-map');
 
-        if (!source || !grid) {
-            console.error(
-                'Could not find #source-map svg or #grid. Check the HTML.'
-            );
+        if (!grid || !sourceMap) {
+            console.error('Could not find #grid or #source-map');
             return;
         }
 
-        // Prevent duplicate grids if the script runs more than once.
+        // Load your actual SVG file
+        const response = await fetch('asia-shapes.svg');
+
+        if (!response.ok) {
+            console.error('Could not load asia-shapes.svg');
+            return;
+        }
+
+        const svgText = await response.text();
+
+        const parser = new DOMParser();
+        const svgDocument = parser.parseFromString(
+            svgText,
+            'image/svg+xml'
+        );
+
+        const source = svgDocument.querySelector('#Asia');
+
+        if (!source) {
+            console.error('Could not find #Asia in SVG');
+            return;
+        }
+
+        const paths = [...source.querySelectorAll('path[id]')];
+
         grid.replaceChildren();
 
-        const paths = [
-            ...source.querySelectorAll('#Asia path')
-        ];
-
         paths.forEach((path, index) => {
-            // Measure the shape in its original SVG coordinates.
+
+            // Measure the original country shape
             const measureSvg = document.createElementNS(svgNS, 'svg');
+
             measureSvg.setAttribute('viewBox', '0 0 800 600');
 
             measureSvg.style.cssText =
@@ -34,41 +55,38 @@
                 'visibility:hidden;overflow:visible;';
 
             const measurePath = path.cloneNode(true);
+
             measureSvg.appendChild(measurePath);
             document.body.appendChild(measureSvg);
 
-            let bounds;
-
-            try {
-                bounds = measurePath.getBBox();
-            } catch (error) {
-                measureSvg.remove();
-                console.warn('Could not measure SVG shape', index + 1);
-                return;
-            }
+            const bounds = measurePath.getBBox();
 
             measureSvg.remove();
 
             if (!bounds.width || !bounds.height) return;
 
-            const name = path.id
-                .replaceAll('_', ' ')
-                .trim();
+            // Get country name from SVG ID
+            const name = path.id.replaceAll('_', ' ').trim();
 
+            // Create tile
             const tile = document.createElement('button');
+
             tile.type = 'button';
             tile.className = 'tile';
             tile.setAttribute('aria-label', name);
-            tile.setAttribute('aria-pressed', 'false');
+
             tile.style.setProperty(
                 '--country-color',
                 colors[index % colors.length]
             );
 
+            // Number
             const number = document.createElement('span');
+
             number.className = 'number';
             number.textContent = String(index + 1).padStart(2, '0');
 
+            // Mini SVG
             const miniSvg = document.createElementNS(svgNS, 'svg');
 
             const padX = Math.max(2, bounds.width * 0.08);
@@ -88,37 +106,37 @@
 
             miniSvg.appendChild(shape);
 
+            // Country name
             const label = document.createElement('span');
+
             label.className = 'name';
             label.textContent = name;
 
             tile.append(number, miniSvg, label);
 
-            function toggleName() {
-                const named = tile.classList.toggle('is-named');
-                tile.setAttribute('aria-pressed', String(named));
-            }
-
-            // Mouseenter interaction on hover
+            // Show name on hover
             tile.addEventListener('mouseenter', () => {
-                if (window.matchMedia('(hover: hover)').matches) {
-                    toggleName();
-                }
+                tile.classList.add('is-named');
             });
 
-            tile.addEventListener('keydown', event => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    toggleName();
-                }
+            // Hide name when mouse leaves
+            tile.addEventListener('mouseleave', () => {
+                tile.classList.remove('is-named');
+            });
+
+            // Keyboard accessibility
+            tile.addEventListener('focus', () => {
+                tile.classList.add('is-named');
+            });
+
+            tile.addEventListener('blur', () => {
+                tile.classList.remove('is-named');
             });
 
             grid.appendChild(tile);
         });
 
-        if (count) {
-            count.textContent = `${grid.children.length} SVG shapes`;
-        }
+        console.log(`Created ${grid.children.length} country shapes`);
     }
 
     if (document.readyState === 'loading') {
