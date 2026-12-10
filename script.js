@@ -34,7 +34,7 @@ function drawBall() {
     bctx.font = `bold ${ball.radius * 0.35}px acumin, Arial, sans-serif`;
     bctx.textAlign = "center";
     bctx.textBaseline = "middle";
-    bctx.fillText(ball.moving ? "Click Me" : "Again", ball.x, ball.y);
+    // bctx.fillText(ball.moving ? "Click Me" : "Again", ball.x, ball.y);
 }
 
 function updateBall() {

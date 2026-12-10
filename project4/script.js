@@ -1,8 +1,8 @@
 // Rijksmuseum collection API
 const API = "https://data.rijksmuseum.nl/search/collection?imageAvailable=true&type=painting";
 
-const HOLD = 5000;          // how long each image stays, ms
-const TRANSITION = 2500;    // length of the threshold effect, ms
+const HOLD = 2500;          // how long each image stays, ms
+const TRANSITION = 1000;    // length of the threshold effect, ms
 const START_BLEACH = 0.5;  // how far the threshold starts from neutral (0 to 0.5)
 const START_GAIN = 35;      // how harsh the threshold starts (1 = no effect)
 const MAX_SIDE = 800;      // working resolution cap, keeps the effect smooth

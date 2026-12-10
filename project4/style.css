@@ -13,6 +13,25 @@
      box-sizing: border-box;
  }
 
+ #page-heading {
+     position: fixed;
+     top: 40px;
+     left: 50%;
+     transform: translateX(-50%);
+
+     margin: 0;
+     width: 100%;
+
+     text-align: center;
+     color: black;
+     font-family: Arial, sans-serif;
+     font-size: 2em;
+     font-weight: bold;
+
+     z-index: 10;
+     pointer-events: none;
+ }
+
  canvas {
      width: 100%;
      height: calc(100dvh - 15em);
@@ -30,8 +49,8 @@
 
      color: black;
      font-family: Arial, sans-serif;
-     font-size: 1em;
-     line-height: 1.5;
+     font-size: 0.9em;
+     line-height: 1.2;
 
      z-index: 10;
      pointer-events: none;
